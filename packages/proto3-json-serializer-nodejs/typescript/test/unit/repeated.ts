@@ -86,7 +86,7 @@ function testRepeated(root: protobuf.Root) {
   it('deserializes from proto3 JSON with an empty array', () => {
     const deserialized = fromProto3JSON(
       MessageWithRepeated,
-      jsonWithEmptyArray,
+      jsonWithEmptyArray
     );
     assert.deepStrictEqual(deserialized, message);
   });
@@ -94,7 +94,7 @@ function testRepeated(root: protobuf.Root) {
   it('deserializes from proto3 JSON with an omitted array field', () => {
     const deserialized = fromProto3JSON(
       MessageWithRepeated,
-      jsonWithoutEmptyArrays,
+      jsonWithoutEmptyArrays
     );
     assert.deepStrictEqual(deserialized, message);
   });
@@ -146,7 +146,7 @@ function testRepeatedEnum(root: protobuf.Root) {
   it('deserializes from proto3 JSON with numeric enums', () => {
     const deserialized = fromProto3JSON(
       MessageWithRepeated,
-      jsonWithNumericEnums,
+      jsonWithNumericEnums
     );
     assert.deepStrictEqual(deserialized, message);
   });
@@ -154,8 +154,28 @@ function testRepeatedEnum(root: protobuf.Root) {
   it('deserializes from proto3 JSON with string enums', () => {
     const deserialized = fromProto3JSON(
       MessageWithRepeated,
-      jsonWithStringEnums,
+      jsonWithStringEnums
     );
+    assert.deepStrictEqual(deserialized, message);
+  });
+}
+
+function testRepeatedBytes(root: protobuf.Root) {
+  const MessageWithRepeated = root.lookupType('test.MessageWithRepeated');
+  const message = MessageWithRepeated.fromObject({
+    repeatedBytes: ['dmFsdWUgMQo=', 'dmFsdWUgMgo='],
+  });
+  const json = {
+    repeatedBytes: ['dmFsdWUgMQo=', 'dmFsdWUgMgo='],
+  };
+
+  it('serializes to proto3 JSON', () => {
+    const serialized = toProto3JSON(message);
+    assert.deepStrictEqual(serialized, json);
+  });
+
+  it('deserializes from proto3 JSON', () => {
+    const deserialized = fromProto3JSON(MessageWithRepeated, json);
     assert.deepStrictEqual(deserialized, message);
   });
 }
@@ -163,3 +183,4 @@ function testRepeatedEnum(root: protobuf.Root) {
 testTwoTypesOfLoad('repeated fields', testRepeated);
 testTwoTypesOfLoad('empty repeated fields', testEmptyRepeated);
 testTwoTypesOfLoad('repeated enums', testRepeatedEnum);
+testTwoTypesOfLoad('repeated bytes', testRepeatedBytes);

@@ -47,6 +47,9 @@ function convertSingleValue(value: JSONValue | object): JSONValue {
     if (value?.constructor?.name === 'Long') {
       return (value as LongStub).toString();
     }
+    if (Buffer.isBuffer(value) || value instanceof Uint8Array) {
+      return bytesToProto3JSON(value);
+    }
     throw new Error(`toProto3JSON: don't know how to convert value ${value}`);
   }
   return value;
@@ -56,7 +59,7 @@ function convertSingleValue(value: JSONValue | object): JSONValue {
 function convertRepeatedOrMapValue(
   type: protobuf.Type | protobuf.Enum | null,
   value: protobuf.Message | JSONValue | null,
-  options?: ToProto3JSONOptions,
+  options?: ToProto3JSONOptions
 ): JSONValue {
   if (type && 'values' in type) {
     return convertEnum(type, value as JSONValue, options);
@@ -71,7 +74,7 @@ function convertRepeatedOrMapValue(
 function convertEnum(
   type: protobuf.Enum,
   value: JSONValue,
-  options?: ToProto3JSONOptions,
+  options?: ToProto3JSONOptions
 ): JSONValue {
   if (options?.numericEnums) {
     return resolveEnumValueToNumber(type, value as JSONValue);
@@ -82,12 +85,12 @@ function convertEnum(
 
 export function toProto3JSON(
   obj: protobuf.Message,
-  options?: ToProto3JSONOptions,
+  options?: ToProto3JSONOptions
 ): JSONValue {
   const objType = obj.$type;
   if (!objType) {
     throw new Error(
-      'Cannot serialize object to proto3 JSON since its .$type is unknown. Use Type.fromObject(obj) before calling toProto3JSON.',
+      'Cannot serialize object to proto3 JSON since its .$type is unknown. Use Type.fromObject(obj) before calling toProto3JSON.'
     );
   }
 
@@ -99,7 +102,7 @@ export function toProto3JSON(
   if (typeName === '.google.protobuf.Any') {
     return googleProtobufAnyToProto3JSON(
       obj as protobuf.Message & Any,
-      options,
+      options
     );
   }
 
@@ -113,32 +116,32 @@ export function toProto3JSON(
 
   if (typeName === '.google.protobuf.ListValue') {
     return googleProtobufListValueToProto3JSON(
-      obj as protobuf.Message & ListValue,
+      obj as protobuf.Message & ListValue
     );
   }
 
   if (typeName === '.google.protobuf.Duration') {
     return googleProtobufDurationToProto3JSON(
-      obj as protobuf.Message & Duration,
+      obj as protobuf.Message & Duration
     );
   }
 
   if (typeName === '.google.protobuf.Timestamp') {
     return googleProtobufTimestampToProto3JSON(
-      obj as protobuf.Message & Timestamp,
+      obj as protobuf.Message & Timestamp
     );
   }
 
   if (typeName === '.google.protobuf.FieldMask') {
     return googleProtobufFieldMaskToProto3JSON(
-      obj as protobuf.Message & FieldMask,
+      obj as protobuf.Message & FieldMask
     );
   }
 
   if (wrapperTypes.has(typeName)) {
     return wrapperToProto3JSON(
       obj as protobuf.Message &
-        (NumberValue | StringValue | BoolValue | BytesValue),
+        (NumberValue | StringValue | BoolValue | BytesValue)
     );
   }
 
@@ -169,7 +172,7 @@ export function toProto3JSON(
         map[mapKey] = convertRepeatedOrMapValue(
           fieldResolvedType,
           mapValue as JSONValue,
-          options,
+          options
         );
       }
       result[key] = map;
@@ -198,10 +201,6 @@ export function toProto3JSON(
         continue;
       }
       result[key] = value;
-      continue;
-    }
-    if (Buffer.isBuffer(value) || value instanceof Uint8Array) {
-      result[key] = bytesToProto3JSON(value);
       continue;
     }
     result[key] = convertSingleValue(value);
